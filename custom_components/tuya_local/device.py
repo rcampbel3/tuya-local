@@ -80,6 +80,8 @@ class TuyaLocalDevice(object):
         self._manufacturer = manufacturer
         self._model = model
         self._children = []
+        # Shared infrared learning window, created by an IR entity on demand
+        self.infrared_capture_window = None
         self._force_dps = []
         self._product_ids = []
         self._running = False

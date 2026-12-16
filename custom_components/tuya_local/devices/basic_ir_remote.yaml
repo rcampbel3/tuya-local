@@ -40,3 +40,28 @@ entities:
         type: string
         optional: true
         name: send
+  - entity: infrared
+    class: receiver
+    dps:
+      - id: 201
+        name: send
+        type: string
+        optional: true
+      - id: 202
+        name: receive
+        type: string
+        optional: true
+        persist: false
+  - entity: switch
+    translation_key: ir_learning
+    category: config
+    dps:
+      - id: 201
+        name: learn
+        type: string
+        optional: true
+      - id: 202
+        name: receive
+        type: string
+        optional: true
+        persist: false

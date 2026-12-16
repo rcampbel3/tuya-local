@@ -1467,6 +1467,9 @@
             "camera_record": {
                 "name": "Gravació de la càmera"
             },
+            "ir_learning": {
+                "name": "Aprenentatge IR"
+            },
             "do_not_disturb": {
                 "name": "No molestar"
             },

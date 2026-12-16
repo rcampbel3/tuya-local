@@ -1467,6 +1467,9 @@
             "camera_record": {
                 "name": "攝像頭錄影"
             },
+            "ir_learning": {
+                "name": "紅外線學習"
+            },
             "do_not_disturb": {
                 "name": "請勿打擾"
             },

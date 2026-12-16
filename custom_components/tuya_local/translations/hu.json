@@ -1468,6 +1468,9 @@
             "camera_record": {
                 "name": "Kamera felvétel"
             },
+            "ir_learning": {
+                "name": "IR tanítás"
+            },
             "do_not_disturb": {
                 "name": "Ne zavarjanak"
             },

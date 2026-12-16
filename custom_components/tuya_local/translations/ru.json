@@ -1467,6 +1467,9 @@
             "camera_record": {
                 "name": "Запись камеры"
             },
+            "ir_learning": {
+                "name": "Обучение ИК"
+            },
             "do_not_disturb": {
                 "name": "Не беспокоить"
             },

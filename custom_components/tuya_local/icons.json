@@ -1024,6 +1024,12 @@
             "camera_record": {
                 "default": "mdi:record-rec"
             },
+            "ir_learning": {
+                "default": "mdi:remote",
+                "state": {
+                    "on": "mdi:record-rec"
+                }
+            },
             "do_not_disturb": {
                 "default": "mdi:bell-sleep",
                 "state": {

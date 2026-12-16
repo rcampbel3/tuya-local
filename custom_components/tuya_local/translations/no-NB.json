@@ -1467,6 +1467,9 @@
             "camera_record": {
                 "name": "Kameraopptak"
             },
+            "ir_learning": {
+                "name": "IR-læring"
+            },
             "do_not_disturb": {
                 "name": "Ikke forstyrr"
             },

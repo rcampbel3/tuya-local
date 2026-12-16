@@ -1468,6 +1468,9 @@
             "camera_record": {
                 "name": "Kamera inspelning"
             },
+            "ir_learning": {
+                "name": "IR-inlärning"
+            },
             "do_not_disturb": {
                 "name": "Stör ej"
             },

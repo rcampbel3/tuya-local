@@ -1467,6 +1467,9 @@
             "camera_record": {
                 "name": "Nahrávání kamery"
             },
+            "ir_learning": {
+                "name": "Učení IR"
+            },
             "do_not_disturb": {
                 "name": "Nerušit"
             },

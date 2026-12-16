@@ -1469,6 +1469,9 @@
             "camera_record": {
                 "name": "Запис на камерата"
             },
+            "ir_learning": {
+                "name": "IR обучение"
+            },
             "do_not_disturb": {
                 "name": "Не безпокойте"
             },

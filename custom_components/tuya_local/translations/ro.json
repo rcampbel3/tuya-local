@@ -1467,6 +1467,9 @@
             "camera_record": {
                 "name": "Înregistrare cameră"
             },
+            "ir_learning": {
+                "name": "Învățare IR"
+            },
             "do_not_disturb": {
                 "name": "Nu deranjați"
             },

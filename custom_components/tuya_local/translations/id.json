@@ -1467,6 +1467,9 @@
             "camera_record": {
                 "name": "Rekam kamera"
             },
+            "ir_learning": {
+                "name": "Pembelajaran IR"
+            },
             "do_not_disturb": {
                 "name": "Jangan ganggu"
             },

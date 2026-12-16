@@ -1467,6 +1467,9 @@
             "camera_record": {
                 "name": "Запис камери"
             },
+            "ir_learning": {
+                "name": "Навчання ІЧ"
+            },
             "do_not_disturb": {
                 "name": "Не турбувати"
             },

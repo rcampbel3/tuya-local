@@ -680,6 +680,7 @@ Humidifer can also cover dehumidifiers (use class to specify which).
 - **send** (required, accepts a string): a dp to send remote codes.
 - **control** (optional, accepts strings `"send_ir"`): a dp to send commands seperately from ir codes. If not supplied, commands will be JSON formatted and sent through the **send** dp.
 - **code_type** (optional, accepts integers): a dp to set the type of code being sent. The current implementation only supports type `0`. This is only used when a separate **control** dp is also supplied, otherwise the parameter is included in the JSON sent to the **send** dp.
+- **receive** (optional, string): with `class: receiver`, the dp where the blaster reports learned codes. An infrared entity with `class: receiver` is a receiver instead of an emitter. Tuya blasters only report codes while learning, so the receiver hears codes while a learning window is open: a `switch` with a **learn** dp opens the window, and the receiver names that switch in its `capture_switch` attribute. Codes learned through the remote entity's `learn_command` action are reported by the receiver too. Use the same dps as the remote entity's **send** and **receive** dps (and **control**, if the device has one).
 
 ### `lawn_mower`
 - **activity** (required, string): a dp to report the current activity of the mower. Valid activities are `mowing`, `paused`, `docked`, `idle`, `returning`, `error` (from LawnMowerActivities in https://github.com/home-assistant/core/blob/dev/homeassistant/components/lawn_mower/const.py). Any additional activities should be mapped to one of those, and exposed through an extra attribute or sensor entity that shows all the statuses that the mower is reporting.
@@ -761,6 +762,7 @@ no information will be available about which specific credential was used to unl
 - **control** (optional, accepts strings `"send_ir"`, `"study"`, `"study_exit"`, `rfstudy_send`, `rf_study`, `rfstudy_exit`): a dp to send commands seperately from ir codes. If not supplied, commands will be JSON formatted and sent through the **send** dp.
 - **delay** (optional, accepts numbers): a dp to set the delay in ms between buttons when there are multiple in the send string. This is only used when a separate **control** dp is also supplied, otherwise the parameter is included in the JSON sent to the **send** dp.
 - **code_type** (optional, accepts integers): a dp to set the type of code being sent. The current implementation only supports type `0`. This is only used when a separate **control** dp is also supplied, otherwise the parameter is included in the JSON sent to the **send** dp.
+- **receive** (optional, string): with `class: receiver`, the dp where the blaster reports learned codes. An infrared entity with `class: receiver` is a receiver instead of an emitter. Tuya blasters only report codes while learning, so the receiver hears codes while a learning window is open: a `switch` with a **learn** dp opens the window, and the receiver names that switch in its `capture_switch` attribute. Codes learned through the remote entity's `learn_command` action are reported by the receiver too. Use the same dps as the remote entity's **send** and **receive** dps (and **control**, if the device has one).
 
 ### `select`
 - **option** (required, mapping of strings): a dp to control the option that is selected.
@@ -777,7 +779,8 @@ no information will be available about which specific credential was used to unl
 - **duration** (optional, integer): a dp to control how long the siren will sound for.
 
 ### `switch`
-- **switch** (required, boolean): a dp to control the switch state.
+- **switch** (required unless **learn** is used, boolean): a dp to control the switch state.
+- **learn** (instead of **switch**, string): makes this an infrared learning switch for an IR blaster, on while the blaster is learning. Turning it on puts the blaster in learning mode for up to 30 seconds, and the window closes when a code is heard, the time runs out or the switch is turned off. Use the same dp as the remote entity's **send** dp, and give the switch the remote entity's **receive** dp too (and **control**, if the device has one). Pair it with an `infrared` entity of `class: receiver`.
 
 ### `text`
 - **value** (required, string): a dp to control the text that is set.

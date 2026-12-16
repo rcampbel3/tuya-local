@@ -1467,6 +1467,9 @@
             "camera_record": {
                 "name": "کیمرہ ریکارڈ"
             },
+            "ir_learning": {
+                "name": "آئی آر لرننگ"
+            },
             "do_not_disturb": {
                 "name": "پریشان نہ کریں"
             },

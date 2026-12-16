@@ -1467,6 +1467,9 @@
             "camera_record": {
                 "name": "カメラ録画"
             },
+            "ir_learning": {
+                "name": "IR学習"
+            },
             "do_not_disturb": {
                 "name": "邪魔しないでください"
             },

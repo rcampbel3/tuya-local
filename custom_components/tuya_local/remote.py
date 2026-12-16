@@ -37,6 +37,7 @@ from .device import TuyaLocalDevice
 from .entity import TuyaLocalEntity
 from .helpers.config import async_tuya_setup_platform
 from .helpers.device_config import TuyaEntityConfig
+from .helpers.infrared_capture import get_capture_window
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -336,6 +337,12 @@ class TuyaLocalRemote(TuyaLocalEntity, RemoteEntity):
                     "ver": "2",
                 }
             )
+        # Share the blaster with the infrared learning switch: close its
+        # window and clear any code it left behind before learning.
+        window = get_capture_window(
+            self._device, self._send_dp, self._control_dp, self._receive_dp
+        )
+        await window.async_begin_remote_learning(is_rf, LEARNING_TIMEOUT)
         if self._control_dp:
             _LOGGER.debug(
                 "%s starting learning %s using multi dps method",
@@ -387,6 +394,7 @@ class TuyaLocalRemote(TuyaLocalEntity, RemoteEntity):
             )
 
         finally:
+            window.end_remote_learning()
             persistent_notification.async_dismiss(
                 self._device._hass, notification_id="learn_command"
             )

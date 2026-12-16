@@ -7,13 +7,20 @@ import json
 import logging
 from typing import override
 
-from homeassistant.components.infrared import InfraredCommand, InfraredEmitterEntity
+from homeassistant.components.infrared import (
+    InfraredCommand,
+    InfraredDeviceClass,
+    InfraredEmitterEntity,
+    InfraredReceivedSignal,
+    InfraredReceiverEntity,
+)
 from tinytuya.Contrib.IRRemoteControlDevice import IRRemoteControlDevice as IR
 
 from .device import TuyaLocalDevice
 from .entity import TuyaLocalEntity
 from .helpers.config import async_tuya_setup_platform
 from .helpers.device_config import TuyaEntityConfig
+from .helpers.infrared_capture import get_capture_window
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,8 +33,15 @@ async def async_setup_entry(hass, entry, async_add_entities):
         async_add_entities,
         config,
         "infrared",
-        TuyaLocalInfrared,
+        create_infrared_entity,
     )
+
+
+def create_infrared_entity(device: TuyaLocalDevice, config: TuyaEntityConfig):
+    """Create an emitter, or a receiver for configs with class receiver."""
+    if config.device_class == InfraredDeviceClass.RECEIVER:
+        return TuyaLocalInfraredReceiver(device, config)
+    return TuyaLocalInfrared(device, config)
 
 
 class TuyaLocalInfrared(TuyaLocalEntity, InfraredEmitterEntity):
@@ -110,6 +124,73 @@ class TuyaLocalInfrared(TuyaLocalEntity, InfraredEmitterEntity):
             f"{self._type_dp.id}": 0,
             f"{self._send_dp.id}": command,
         }
+
+
+class TuyaLocalInfraredReceiver(TuyaLocalEntity, InfraredReceiverEntity):
+    """Infrared receiver for a Tuya IR blaster's learning mode.
+
+    The blaster only reports codes while it is learning, so this is a
+    windowed receiver: the learning switch opens a window, and the codes
+    heard are passed on as received signals. Codes learned through the
+    remote entity's learn_command are passed on too.
+    """
+
+    def __init__(self, device: TuyaLocalDevice, config: TuyaEntityConfig):
+        """Initialize the infrared receiver."""
+        super().__init__()
+        dps_map = self._init_begin(device, config)
+        send_dp = dps_map.pop("send", None)
+        self._receive_dp = dps_map.pop("receive", None)
+        control_dp = dps_map.pop("control", None)
+        self._init_end(dps_map)
+        self._window = get_capture_window(device, send_dp, control_dp, self._receive_dp)
+
+    async def async_added_to_hass(self):
+        """Follow the learning window once added."""
+        await super().async_added_to_hass()
+        self.async_on_remove(self._window.add_listener(self.async_write_ha_state))
+
+    @property
+    def extra_state_attributes(self):
+        """Return the learning window's state for capture-aware consumers."""
+        return {**super().extra_state_attributes, **self._window.attributes}
+
+    def on_receive(self, dps, full_poll):
+        """Pass on a learned code as a received infrared signal."""
+        if self._receive_dp is None:
+            return
+        code = dps.get(self._receive_dp.id)
+        if not code or not self._window.should_report(full_poll):
+            return
+        timings = decode_learned_code(code)
+        if timings is None:
+            _LOGGER.warning(
+                "%s received an infrared code it could not decode: %s",
+                self._config.config_id,
+                code,
+            )
+        else:
+            _LOGGER.debug("%s received infrared code: %s", self._config.config_id, code)
+            self._handle_received_signal(InfraredReceivedSignal(timings=timings))
+        # The blaster has left learning mode either way.
+        self._window.code_received()
+
+
+def decode_learned_code(code: str) -> list[int] | None:
+    """Decode a learned Tuya code to timings, or None if it is not one.
+
+    Timings are pulses positive and spaces negative, without the trailing
+    space Tuya codes end with, as other infrared receivers report them.
+    """
+    try:
+        timings = TuyaRemoteCommand(code=code).get_raw_timings()
+    except Exception:
+        return None
+    if timings and timings[-1] < 0:
+        timings = timings[:-1]
+    if len(timings) < 2:
+        return None
+    return timings
 
 
 # Used to send legacy remote learned commands via infrared entities.

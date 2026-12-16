@@ -232,7 +232,7 @@ KNOWN_DPS = {
     },
     "infrared": {
         "required": ["send"],
-        "optional": ["control", "code_type", "delay"],
+        "optional": ["control", "code_type", "delay", "receive"],
     },
     "lawn_mower": {"required": ["activity", "command"], "optional": []},
     "light": {
@@ -292,7 +292,10 @@ KNOWN_DPS = {
         "required": [],
         "optional": ["tone", "volume", "duration", "switch"],
     },
-    "switch": {"required": ["switch"], "optional": ["current_power_w"]},
+    "switch": {
+        "required": [{"xor": ["switch", "learn"]}],
+        "optional": ["current_power_w", "receive", "control"],
+    },
     "text": {"required": ["value"], "optional": []},
     "time": {"required": [{"or": ["hour", "minute", "second", "hms"]}], "optional": []},
     "vacuum": {
@@ -535,6 +538,22 @@ def check_entity(entity, cfg, mocker):
         for dp in known_extra:
             assert fuzz.ratio(attr, dp) < 85, (
                 f"\n::error file={fname},line={line}::Probable typo {attr} is too similar to {dp} in {cfg} {e}"
+            )
+
+    # Infrared receivers need a receive dp, and only receivers use it
+    if entity.entity == "infrared":
+        is_receiver = entity.device_class == "receiver"
+        assert is_receiver == ("receive" in functions), (
+            f"\n::error file={fname},line={line}::{cfg} {e} must have a receive dp"
+            " if and only if its class is receiver"
+        )
+
+    # Only infrared learning switches use the receive and control dps
+    if entity.entity == "switch" and "learn" not in functions:
+        for dp in ("receive", "control"):
+            assert dp not in functions, (
+                f"\n::error file={fname},line={line}::{cfg} {e} has a {dp} dp"
+                " but no learn dp"
             )
 
     # Check that sensors with mapped values are of class enum and vice versa
